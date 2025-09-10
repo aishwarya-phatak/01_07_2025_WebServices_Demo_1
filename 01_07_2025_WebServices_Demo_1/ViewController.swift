@@ -12,6 +12,7 @@ class ViewController: UIViewController {
     var url : URL?
     var urlRequest : URLRequest?
     var urlSession : URLSession?
+    var users : [User] = []
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -29,6 +30,21 @@ class ViewController: UIViewController {
             print(data)
             print(res)
             print(err)
+            
+            let apiResponse = try! JSONSerialization.jsonObject(with: data!) as! [[String : Any]]
+            for eachObject in apiResponse{
+                let userObject = eachObject as! [String : Any]
+                let eachUserId = userObject["userId"] as! Int
+                let eachId = userObject["id"] as! Int
+                let eachTitle = userObject["title"] as! String
+                let eachCompleted = userObject["completed"] as! Bool
+                
+                self.users.append(User(userId: eachUserId,
+                                       id: eachId,
+                                       title: eachTitle,
+                                       completed: eachCompleted))
+                print(self.users)
+            }
         }
         dataTask?.resume()
     }
