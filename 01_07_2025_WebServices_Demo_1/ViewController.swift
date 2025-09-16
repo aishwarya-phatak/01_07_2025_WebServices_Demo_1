@@ -9,14 +9,26 @@ import UIKit
 
 class ViewController: UIViewController {
     
+    @IBOutlet var usersTableView: UITableView!
+    
     var url : URL?
     var urlRequest : URLRequest?
     var urlSession : URLSession?
     var users : [User] = []
+    var reuseIdentifierForUserTableViewCell = "UserTableViewCell"
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        initalizeTableViewAndRegister()
         jsonParsing()
+    }
+    
+    func initalizeTableViewAndRegister(){
+        usersTableView.dataSource = self
+        usersTableView.delegate = self
+        
+        let uiNib = UINib(nibName: reuseIdentifierForUserTableViewCell, bundle: nil)
+        self.usersTableView.register(uiNib, forCellReuseIdentifier: reuseIdentifierForUserTableViewCell)
     }
     
     func jsonParsing(){
@@ -45,7 +57,36 @@ class ViewController: UIViewController {
                                        completed: eachCompleted))
                 print(self.users)
             }
+            
+            DispatchQueue.main.async {
+                self.usersTableView.reloadData()
+            }
         }
         dataTask?.resume()
+    }
+}
+
+extension ViewController : UITableViewDataSource{
+    
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        self.users.count
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let userTableViewCell = self.usersTableView.dequeueReusableCell(withIdentifier: reuseIdentifierForUserTableViewCell, for: indexPath) as! UserTableViewCell
+        
+        userTableViewCell.userIdLabel.text = "\(self.users[indexPath.row].id)"
+        userTableViewCell.idLabel.text = "\(self.users[indexPath.row].id)"
+        userTableViewCell.titleLabel.text = self.users[indexPath.row].title
+        userTableViewCell.completedLabel.text = "\(self.users[indexPath.row].completed)"
+        
+        return userTableViewCell
+    }
+}
+
+extension ViewController : UITableViewDelegate{
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        return 130.0
     }
 }
